@@ -1,4 +1,3 @@
-
 package es.lasalle.showstream
 
 import android.os.Bundle
@@ -10,7 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
-import es.lasalle.showstream.ui.screens.LoginScreen
+import es.lasalle.showstream.ui.navigation.AppNavigation
 import es.lasalle.showstream.ui.theme.ShowStreamTheme
 
 /**
@@ -36,7 +35,7 @@ class MainActivity : ComponentActivity() {
                     Box(
                         modifier = Modifier.padding(innerPadding)
                     ) {
-                        LoginScreen()
+                        AppNavigation()
                     }
                 }
             }

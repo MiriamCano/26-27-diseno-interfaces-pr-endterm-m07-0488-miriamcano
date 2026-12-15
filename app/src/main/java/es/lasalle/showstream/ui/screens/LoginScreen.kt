@@ -21,18 +21,35 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.tooling.preview.Preview
 import es.lasalle.showstream.presentation.LoginViewModel
 import es.lasalle.showstream.ui.theme.ShowStreamTheme
-
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.runtime.LaunchedEffect
 /**
  * Pantalla de inicio de sesión de ShowStream
  * Permite introducir las credenciales y comunicarse con el servicio de autenticación.
  */
 @Composable
 fun LoginScreen(
+    onLoginSuccess: () -> Unit = {},
     loginViewModel: LoginViewModel = viewModel()
 ) {
     // Observa el estado de autenticación del ViewModel.
     val uiState by loginViewModel.uiState.collectAsState()
 
+    LaunchedEffect(uiState.isLoginSuccessful) {
+        if (uiState.isLoginSuccessful) {
+            onLoginSuccess()
+        }
+    }
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(uiState.errorMessage) {
+        uiState.errorMessage?.let { message ->
+            snackbarHostState.showSnackbar(message)
+        }
+    }
     // Estado del correo electrónico.
     var email by remember { mutableStateOf("") }
 
@@ -53,95 +70,95 @@ fun LoginScreen(
             .matcher(email)
             .matches()
     }
-
-    Column(
-        modifier = Modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-
-        Text(
-            text = "ShowStream",
-            style = MaterialTheme.typography.headlineLarge
-        )
-
-        // Campo para introducir el correo electrónico.
-        OutlinedTextField(
-            value = email,
-            onValueChange = {
-                email = it
-                emailError = null
-            },
-            label = { Text("Email") },
-            singleLine = true,
-            isError = emailError != null,
-            supportingText = {
-                emailError?.let {
-                    Text(it)
-                }
-            }
-        )
-
-        // Campo para introducir la contraseña.
-        OutlinedTextField(
-            value = password,
-            onValueChange = {
-                password = it
-                passwordError = null
-            },
-            label = { Text("Contraseña") },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            isError = passwordError != null,
-            supportingText = {
-                passwordError?.let {
-                    Text(it)
-                }
-            }
-        )
-
-        // Botón para iniciar sesión.
-        Button(
-            enabled = !uiState.isLoading,
-            onClick = {
-                emailError = if (isEmailValid()) {
-                    null
-                } else {
-                    "Introduce un correo electrónico válido"
-                }
-
-                passwordError = if (password.isBlank()) {
-                    "Introduce una contraseña"
-                } else {
-                    null
-                }
-
-                // Solo enviamos los datos si las validaciones son correctas.
-                if (isEmailValid() && password.isNotBlank()) {
-                    loginViewModel.login(email, password)
-                }
-            }
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (uiState.isLoading) {
-                CircularProgressIndicator()
-            } else {
-                Text("Iniciar sesión")
+
+            Text(
+                text = "ShowStream",
+                style = MaterialTheme.typography.headlineLarge
+            )
+
+            // Campo para introducir el correo electrónico.
+            OutlinedTextField(
+                value = email,
+                onValueChange = {
+                    email = it
+                    emailError = null
+                },
+                label = { Text("Email") },
+                singleLine = true,
+                isError = emailError != null,
+                supportingText = {
+                    emailError?.let {
+                        Text(it)
+                    }
+                }
+            )
+
+            // Campo para introducir la contraseña.
+            OutlinedTextField(
+                value = password,
+                onValueChange = {
+                    password = it
+                    passwordError = null
+                },
+                label = { Text("Contraseña") },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                isError = passwordError != null,
+                supportingText = {
+                    passwordError?.let {
+                        Text(it)
+                    }
+                }
+            )
+
+            // Botón para iniciar sesión.
+            Button(
+                enabled = !uiState.isLoading,
+                onClick = {
+                    emailError = if (isEmailValid()) {
+                        null
+                    } else {
+                        "Introduce un correo electrónico válido"
+                    }
+
+                    passwordError = if (password.isBlank()) {
+                        "Introduce una contraseña"
+                    } else {
+                        null
+                    }
+
+                    // Solo enviamos los datos si las validaciones son correctas.
+                    if (isEmailValid() && password.isNotBlank()) {
+                        loginViewModel.login(email, password)
+                    }
+                }
+            ) {
+                if (uiState.isLoading) {
+                    CircularProgressIndicator()
+                } else {
+                    Text("Iniciar sesión")
+                }
+            }
+
+            // Muestra el resultado de una autenticación correcta.
+            if (uiState.isLoginSuccessful) {
+                Text("Inicio de sesión correcto")
             }
         }
-
-        // Muestra el mensaje de error devuelto por el ViewModel.
-        uiState.errorMessage?.let {
-            Text(
-                text = it,
-                color = MaterialTheme.colorScheme.error
-            )
-        }
-
-        // Muestra el resultado de una autenticación correcta.
-        if (uiState.isLoginSuccessful) {
-            Text("Inicio de sesión correcto")
-        }
+        SnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+        )
     }
+
 }
 
 /**
