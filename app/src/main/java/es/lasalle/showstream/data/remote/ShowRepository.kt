@@ -46,4 +46,11 @@ class ShowRepository(context: Context) {
 
         showDao.insertAll(entities)
     }
+
+    /**
+     * Elimina todas las series almacenadas en Room.
+     */
+    suspend fun clearLocalShows() {
+        showDao.deleteAll()
+    }
 }

@@ -59,7 +59,17 @@ fun AppNavigation() {
 
         // Pantalla principal del catálogo.
         composable("catalog") {
-            ShowListScreen()
+            ShowListScreen(
+                onLogout = {
+                    sessionManager.clearSession()
+
+                    navController.navigate("login") {
+                        popUpTo("catalog") {
+                            inclusive = true
+                        }
+                    }
+                }
+            )
         }
     }
 }

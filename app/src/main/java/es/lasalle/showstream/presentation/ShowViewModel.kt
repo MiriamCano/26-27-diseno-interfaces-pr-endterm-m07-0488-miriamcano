@@ -76,4 +76,11 @@ class ShowViewModel(application: Application) :
             }
         }
     }
+
+    /**
+     * Elimina todas las series almacenadas localmente.
+     */
+    suspend fun clearLocalShows() {
+        repository.clearLocalShows()
+    }
 }
