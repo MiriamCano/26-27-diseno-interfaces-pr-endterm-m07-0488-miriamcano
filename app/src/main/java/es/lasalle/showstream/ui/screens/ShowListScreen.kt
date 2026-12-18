@@ -1,4 +1,3 @@
-
 package es.lasalle.showstream.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +28,9 @@ import coil.compose.AsyncImage
 import es.lasalle.showstream.presentation.ShowViewModel
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 
 /**
  * Pantalla principal que muestra el catálogo de series.
@@ -70,7 +72,10 @@ fun ShowListScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
+                    .weight(1f)
+                    .semantics {
+                        liveRegion = LiveRegionMode.Polite
+                    },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
@@ -87,7 +92,10 @@ fun ShowListScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .weight(1f),
+                    .weight(1f)
+                    .semantics {
+                        liveRegion = LiveRegionMode.Polite
+                    },
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
