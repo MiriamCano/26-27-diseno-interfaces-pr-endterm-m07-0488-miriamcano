@@ -9,6 +9,7 @@ import es.lasalle.showstream.data.local.SessionManager
 import es.lasalle.showstream.ui.screens.LoginScreen
 import es.lasalle.showstream.ui.screens.ShowListScreen
 import es.lasalle.showstream.ui.screens.SplashScreen
+import es.lasalle.showstream.ui.screens.ShowDetailScreen
 
 /**
  * Gestiona la navegación entre las pantallas de ShowStream.
@@ -58,18 +59,36 @@ fun AppNavigation() {
         }
 
         // Pantalla principal del catálogo.
-        composable("catalog") {
+        composable(route = "catalog") {
             ShowListScreen(
                 onLogout = {
                     sessionManager.clearSession()
-
                     navController.navigate("login") {
                         popUpTo("catalog") {
                             inclusive = true
                         }
                     }
+                },
+                onShowClick = { showId ->
+                    navController.navigate("detail/$showId")
                 }
             )
+        }
+        // Pantalla de detalle de una serie.
+        composable(route = "detail/{showId}") { backStackEntry ->
+
+            val showId = backStackEntry.arguments
+                ?.getString("showId")
+                ?.toIntOrNull()
+
+            if (showId != null) {
+                ShowDetailScreen(
+                    showId = showId,
+                    onBack = {
+                        navController.popBackStack()
+                    }
+                )
+            }
         }
     }
 }

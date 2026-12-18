@@ -28,6 +28,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import es.lasalle.showstream.presentation.ShowViewModel
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.clickable
 
 /**
  * Pantalla principal que muestra el catálogo de series.
@@ -35,6 +36,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun ShowListScreen(
     onLogout: () -> Unit,
+    onShowClick: (Int) -> Unit,
     showViewModel: ShowViewModel = viewModel()
 ) {
     val uiState by showViewModel.uiState.collectAsState()
@@ -111,6 +113,9 @@ fun ShowListScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .clickable {
+                                onShowClick(show.id)
+                            }
                             .padding(12.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)

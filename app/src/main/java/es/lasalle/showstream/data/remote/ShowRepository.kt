@@ -25,6 +25,15 @@ class ShowRepository(context: Context) {
     }
 
     /**
+     * Observa una serie concreta mediante su identificador.
+     *
+     * @param showId Identificador de la serie.
+     * @return Flujo con la serie encontrada o null.
+     */
+    fun observeShowById(showId: Int): Flow<ShowEntity?> {
+        return showDao.getShowById(showId)
+    }
+    /**
      * Descarga las series de TVMaze y las guarda en Room.
      */
     suspend fun refreshShows() {

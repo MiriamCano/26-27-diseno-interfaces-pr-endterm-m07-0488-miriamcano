@@ -21,6 +21,15 @@ interface ShowDao {
     fun getAllShows(): Flow<List<ShowEntity>>
 
     /**
+     * Obtiene una serie concreta mediante su identificador.
+     *
+     * @param showId Identificador de la serie.
+     * @return Flujo con la serie encontrada o null.
+     */
+    @Query("SELECT * FROM shows WHERE id = :showId")
+    fun getShowById(showId: Int): Flow<ShowEntity?>
+
+    /**
      * Inserta o actualiza una lista de series
      * Si una serie ya existe, sustituye sus datos.
      */
